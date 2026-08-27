@@ -1,129 +1,130 @@
-import React from 'react';
+import React from 'react'
 import {
   BookOpen,
   CalendarDays,
-  Settings,
-  UserRound,
+  GraduationCap,
   CircleHelp,
-} from 'lucide-react';
-import Link from 'next/link';
+  Sparkles,
+  User,
+  ArrowUpRight,
+} from 'lucide-react'
+import Link from 'next/link'
 
 interface MenuItem {
-  title: string;
-  href: string;
-  icon: React.ElementType;
-  gradient: string;
-  iconBg: string;
-  iconColor: string;
-  borderHover: string;
+  title: string
+  href: string
+  icon: React.ElementType
+  gradient: string
+  glowColor: string
 }
 
 const menuItems: MenuItem[] = [
   {
-    title: 'Profil',
-    href: '/dashboard/profile',
-    icon: UserRound,
-    gradient: 'from-amber-500/10 via-orange-500/5 to-transparent',
-    iconBg: 'bg-gradient-to-tr from-amber-500 to-orange-400',
-    iconColor: 'text-white',
-    borderHover: 'hover:border-amber-300 dark:hover:border-amber-700',
-  },
-  {
     title: 'Tugas',
     href: '/dashboard/tugas',
     icon: BookOpen,
-    gradient: 'from-emerald-500/10 via-teal-500/5 to-transparent',
-    iconBg: 'bg-gradient-to-tr from-emerald-500 to-teal-400',
-    iconColor: 'text-white',
-    borderHover: 'hover:border-emerald-300 dark:hover:border-emerald-700',
+    gradient: 'from-emerald-500 to-teal-600',
+    glowColor: 'group-hover:bg-emerald-500/10',
+  },
+  {
+    title: 'AI Assistant',
+    href: '/dashboard/ai',
+    icon: Sparkles,
+    gradient: 'from-rose-500 to-orange-500',
+    glowColor: 'group-hover:bg-rose-500/10',
   },
   {
     title: 'Jadwal',
     href: '/dashboard/jadwal',
     icon: CalendarDays,
-    gradient: 'from-blue-500/10 via-indigo-500/5 to-transparent',
-    iconBg: 'bg-gradient-to-tr from-blue-600 to-indigo-500',
-    iconColor: 'text-white',
-    borderHover: 'hover:border-blue-300 dark:hover:border-blue-700',
+    gradient: 'from-blue-600 to-indigo-600',
+    glowColor: 'group-hover:bg-blue-500/10',
   },
-   {
+  {
     title: 'Mata Kuliah',
     href: '/dashboard/mata-kuliah',
-    icon: CalendarDays,
-    gradient: 'from-blue-500/10 via-indigo-500/5 to-transparent',
-    iconBg: 'bg-gradient-to-tr from-blue-600 to-indigo-500',
-    iconColor: 'text-white',
-    borderHover: 'hover:border-blue-300 dark:hover:border-blue-700',
+    icon: GraduationCap,
+    gradient: 'from-violet-600 to-purple-600',
+    glowColor: 'group-hover:bg-violet-500/10',
+  },
+  {
+    title: 'Profil',
+    href: '/dashboard/profile',
+    icon: User,
+    gradient: 'from-cyan-500 to-blue-600',
+    glowColor: 'group-hover:bg-cyan-500/10',
   },
   {
     title: 'Bantuan',
-    href: '/dashboard/help',
+    href: '/dashboard/bantuan',
     icon: CircleHelp,
-    gradient: 'from-purple-500/10 via-violet-500/5 to-transparent',
-    iconBg: 'bg-gradient-to-tr from-purple-500 to-violet-400',
-    iconColor: 'text-white',
-    borderHover: 'hover:border-purple-300 dark:hover:border-purple-700',
-  }
-];
+    gradient: 'from-amber-500 to-orange-600',
+    glowColor: 'group-hover:bg-amber-500/10',
+  },
+]
 
 export function Menu() {
   return (
     <section className="w-full">
-      {/* Header */}
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-sm font-bold tracking-tight text-slate-800 sm:text-base dark:text-slate-200">
-          Menu
-        </h2>
+      {/* Section Header */}
+      <div className="mb-3.5 flex items-center justify-between px-1">
+        <div>
+          <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
+            Menu Utama
+          </h2>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 sm:text-xs">
+            Akses fitur Taskora dengan cepat
+          </p>
+        </div>
+
+        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+          {menuItems.length} Fitur
+        </span>
       </div>
 
-      {/* Grid Layout: Fits mobile (4-5 col) cleanly */}
-      <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-5 sm:gap-3.5">
+      {/* Menu Grid - 3 Kolom di Mobile, 6 Kolom di Desktop (Presisi & Simetris) */}
+      <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-6 sm:gap-3">
         {menuItems.map((item) => {
-          const Icon = item.icon;
+          const Icon = item.icon
 
           return (
             <Link
               key={item.href}
               href={item.href}
               className={`
-                group relative flex flex-col items-center justify-center
-                overflow-hidden rounded-2xl border border-slate-200/80 bg-white
-                p-2.5 sm:p-3.5 text-slate-700 shadow-xs
-                transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md
-                ${item.borderHover} dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300
+                group relative flex flex-col items-center justify-between
+                min-h-[105px] sm:min-h-[120px] p-3 rounded-2xl
+                border border-slate-200/80 dark:border-slate-800/80
+                bg-white dark:bg-slate-900 shadow-sm
+                transition-all duration-300
+                hover:-translate-y-1 hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700
+                active:scale-95
+                overflow-hidden
               `}
             >
-              {/* Soft Gradient Background Effect */}
-              <div
-                className={`absolute inset-0 bg-gradient-to-br ${item.gradient} opacity-0 transition-opacity duration-300 group-hover:opacity-100 pointer-events-none`}
-              />
+              {/* Subtle Background Glow */}
+              <div className={`absolute inset-0 transition-colors duration-300 ${item.glowColor}`} />
 
-              {/* Icon Box with Soft Shadow */}
-              <div
-                className={`
-                  mb-1.5 flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center
-                  rounded-xl ${item.iconBg} ${item.iconColor} shadow-xs
-                  transition-transform duration-300 group-hover:scale-110
-                `}
-              >
-                <Icon className="h-5 w-5 stroke-[2]" />
+              {/* Arrow Indicator */}
+              <div className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0.5">
+                <ArrowUpRight className="h-3 w-3" strokeWidth={2.5} />
+              </div>
+
+              {/* Icon Container */}
+              <div className={`relative z-10 flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-xl bg-gradient-to-br ${item.gradient} text-white shadow-md shadow-indigo-500/5 transition-transform duration-300 group-hover:scale-110`}>
+                <Icon className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2} />
               </div>
 
               {/* Label */}
-              <span
-                className="
-                  text-center text-[11px] font-semibold tracking-tight text-slate-600
-                  transition-colors group-hover:text-slate-900 sm:text-xs dark:text-slate-400 dark:group-hover:text-white
-                "
-              >
+              <span className="relative z-10 mt-2 max-w-full truncate px-1 text-center text-[11px] sm:text-xs font-semibold tracking-tight text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
                 {item.title}
               </span>
             </Link>
-          );
+          )
         })}
       </div>
     </section>
-  );
+  )
 }
 
-export default Menu;
+export default Menu

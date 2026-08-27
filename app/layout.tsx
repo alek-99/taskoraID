@@ -13,7 +13,6 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// 1. Konfigurasi Viewport
 export const viewport: Viewport = {
   themeColor: "#000000",
   width: "device-width",
@@ -21,7 +20,6 @@ export const viewport: Viewport = {
   maximumScale: 1,
 };
 
-// 2. Metadata Lengkap untuk SEO & PWA
 export const metadata: Metadata = {
   title: {
     default: "Taskora - Kelola Tugas & Proyek Anda",
@@ -29,14 +27,11 @@ export const metadata: Metadata = {
   },
   description: "Taskora adalah web app pengelola tugas kuliah Anda dengan notifikasi realtime.",
   manifest: "/manifest.json",
-  
-
   icons: {
     icon: "/images/logo.png",
     shortcut: "/images/logo.png",
     apple: "/images/logo.png", 
   },
-
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -68,9 +63,10 @@ export default function RootLayout({
   return (
     <html
       lang="id"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
         <InstallPWA />
         {children}
       </body>

@@ -19,39 +19,40 @@ const messaging = firebase.messaging()
 
 messaging.onBackgroundMessage((payload) => {
   console.log(
-    '[firebase-messaging-sw.js] Background message:',
+    '[FCM SW] Background message:',
     payload
   )
 
-  const notificationTitle =
+  const title =
     payload.notification?.title ||
     payload.data?.title ||
     'Taskora'
 
-  const notificationOptions = {
-    body:
-      payload.notification?.body ||
-      payload.data?.body ||
-      'Ada notifikasi baru.',
-    icon: '/icon-192.png',
-    badge: '/icon-192.png',
-    data: {
-      url:
-        payload.data?.url ||
-        '/dashboard/notifikasi',
-    },
-  }
+  const body =
+    payload.notification?.body ||
+    payload.data?.body ||
+    'Ada notifikasi baru.'
 
-  self.registration.showNotification(
-    notificationTitle,
-    notificationOptions
-  )
+  const url =
+    payload.data?.url ||
+    '/dashboard/notifikasi'
+
+  self.registration.showNotification(title, {
+    body,
+ icon: '/icons/icon-192.png',
+badge: '/icons/icon-192.png',
+    tag: 'taskora-notification',
+
+    data: {
+      url,
+    },
+  })
 })
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
 
-  const url =
+  const targetUrl =
     event.notification?.data?.url ||
     '/dashboard/notifikasi'
 
@@ -61,15 +62,16 @@ self.addEventListener('notificationclick', (event) => {
       includeUncontrolled: true,
     }).then((clientList) => {
       for (const client of clientList) {
-        if ('focus' in client) {
-          client.navigate(url)
+        if (
+          'focus' in client &&
+          'navigate' in client
+        ) {
+          client.navigate(targetUrl)
           return client.focus()
         }
       }
 
-      if (clients.openWindow) {
-        return clients.openWindow(url)
-      }
+      return clients.openWindow(targetUrl)
     })
   )
 })

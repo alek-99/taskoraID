@@ -4,6 +4,7 @@ import Header from './Header'
 import Stats from './Stats'
 import { Menu } from './Menu'
 import TaskDashboard from './TaskDashboard'
+import WelcomePopup from './WelcomePopup'
 
 export default async function DashboardPage() {
   return (
@@ -20,9 +21,13 @@ export default async function DashboardPage() {
 
           {/* Dashboard tugas dikontrol oleh setting */}
           <TaskDashboard />
-
+           {/* Popup selamat datang */}
+          <WelcomePopup />
         </div>
       </main>
+
+     
+  
     </>
   )
 }

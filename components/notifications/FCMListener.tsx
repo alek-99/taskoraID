@@ -25,7 +25,7 @@ export default function FCMListener() {
 
       unsubscribe = onMessage(
         messaging,
-        (payload) => {
+        async (payload) => {
           console.log(
             'FCM foreground:',
             payload
@@ -41,20 +41,43 @@ export default function FCMListener() {
             payload.data?.body ||
             'Ada notifikasi baru.'
 
+          const url =
+            payload.data?.url ||
+            '/dashboard/notifikasi'
+
           // Opsional:
           // tampilkan toast di sini
 
           if (
-            Notification.permission ===
+            Notification.permission !==
             'granted'
           ) {
-            new Notification(
+            return
+          }
+
+          try {
+            const registration =
+              await navigator.serviceWorker
+                .ready
+
+            await registration.showNotification(
               title,
               {
                 body,
                 icon:
                   '/icons/icon-192.png',
+                badge:
+                  '/icons/icon-192.png',
+                tag: 'taskora-notification',
+                data: {
+                  url,
+                },
               }
+            )
+          } catch (err) {
+            console.error(
+              'Gagal menampilkan notifikasi foreground:',
+              err
             )
           }
         }

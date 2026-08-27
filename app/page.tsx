@@ -4,7 +4,7 @@ import { MessageCircleQuestion, HelpCircle } from "lucide-react";
 
 export default function Home() {
   // Ganti dengan nomor WhatsApp Admin Anda (sertakan kode negara, tanpa '+' atau '-')
-  const adminPhoneNumber = "6281234567890"; 
+  const adminPhoneNumber = "6281389090873"; 
   const waMessage = encodeURIComponent("Halo Admin Taskora, saya butuh bantuan.");
 
   return (

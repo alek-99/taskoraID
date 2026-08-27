@@ -95,11 +95,13 @@ export function BottomNavbar() {
           items-center
           justify-around
           px-3
-          bg-white/95
+          bg-white/95 dark:bg-slate-900/95
           backdrop-blur-xl
           border-t
-          border-slate-200
+          border-slate-200 dark:border-slate-800
           shadow-[0_-8px_30px_rgba(15,23,42,0.08)]
+          dark:shadow-[0_-8px_30px_rgba(0,0,0,0.4)]
+          pb-[env(safe-area-inset-bottom)]
         "
       >
         {navItems.map((item) => {
@@ -186,8 +188,8 @@ export function BottomNavbar() {
 
                 ${
                   isActive
-                    ? 'text-indigo-600'
-                    : 'text-slate-500 hover:text-slate-900'
+                    ? 'text-indigo-600 dark:text-indigo-400'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }
               `}
             >
@@ -201,7 +203,7 @@ export function BottomNavbar() {
                     w-14
                     h-12
                     rounded-2xl
-                    bg-indigo-50
+                    bg-indigo-50 dark:bg-indigo-500/10
                     -z-10
                   "
                 />
@@ -217,7 +219,7 @@ export function BottomNavbar() {
 
                   ${
                     isActive
-                      ? 'scale-110 -translate-y-0.5 text-indigo-600 stroke-[2.5]'
+                      ? 'scale-110 -translate-y-0.5 text-indigo-600 dark:text-indigo-400 stroke-[2.5]'
                       : 'group-hover:scale-105'
                   }
                 `}
@@ -234,7 +236,7 @@ export function BottomNavbar() {
 
                   ${
                     isActive
-                      ? 'font-semibold text-indigo-600'
+                      ? 'font-semibold text-indigo-600 dark:text-indigo-400'
                       : 'font-medium'
                   }
                 `}

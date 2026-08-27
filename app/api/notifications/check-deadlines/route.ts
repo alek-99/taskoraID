@@ -12,12 +12,8 @@ const supabaseAdmin = createClient(
 )
 
 /**
- * =========================================================
- * DEFAULT PENGATURAN
- * =========================================================
- *
- * Digunakan apabila user belum mempunyai
- * record pengaturan_pengguna.
+  DEFAULT PENGATURAN
+ record pengaturan_pengguna.
  */
 
 const DEFAULT_SETTINGS = {
@@ -38,10 +34,8 @@ const DEFAULT_SETTINGS = {
 }
 
 /**
- * =========================================================
- * TIPE PENGATURAN
- * =========================================================
- */
+TIPE PENGATURAN
+*/
 
 type PengaturanPengguna = {
   pengguna_id: string
@@ -69,11 +63,7 @@ type PengaturanPengguna = {
   tema: 'light' | 'dark' | 'system'
 }
 
-/**
- * =========================================================
- * TIPE REMINDER
- * =========================================================
- */
+// TIPE REMINDER
 
 const REMINDER_MILLISECONDS: Record<
   PengaturanPengguna['pengingat_deadline'],
@@ -102,10 +92,8 @@ const REMINDER_MILLISECONDS: Record<
 }
 
 /**
- * =========================================================
- * FORMAT SISA WAKTU
- * =========================================================
- */
+ FORMAT SISA WAKTU
+*/
 
 function formatRemaining(
   milliseconds: number
@@ -140,9 +128,7 @@ function formatRemaining(
 }
 
 /**
- * =========================================================
  * CEK HARI YANG SAMA BERDASARKAN WIB
- * =========================================================
  */
 
 function isTodayWIB(
@@ -167,11 +153,8 @@ function isTodayWIB(
   )
 }
 
-/**
- * =========================================================
- * GET CONTENT NOTIFIKASI
- * =========================================================
- */
+
+//  * GET CONTENT NOTIFIKASI
 
 function getNotificationContent(
   type: string,
@@ -209,9 +192,9 @@ function getNotificationContent(
 }
 
 /**
- * =========================================================
- * CEK APAKAH SUDAH MASUK WAKTU REMINDER
- * =========================================================
+ 
+ * CALIDASI CEK APAKAH SUDAH MASUK WAKTU REMINDER
+ 
  *
  * Contoh:
  *
@@ -247,22 +230,12 @@ function isReminderReached(
   )
 }
 
-/**
- * =========================================================
- * MAIN POST
- * =========================================================
- */
-
+//  FUNCTION POST
 export async function POST(
   request: Request
 ) {
   try {
-    /**
-     * =====================================================
-     * SECURITY CRON
-     * =====================================================
-     */
-
+  //  SEUCRIITY CRON SUPABASE
     const cronSecret =
       request.headers.get(
         'x-cron-secret'
@@ -286,14 +259,8 @@ export async function POST(
 
     const now = new Date()
 
-    /**
-     * =====================================================
-     * AMBIL TUGAS MAKSIMAL 3 HARI KE DEPAN
-     * =====================================================
-     *
-     * 3 hari adalah pilihan reminder terbesar.
-     */
-
+   
+    // GET TUGAS MAKSIMAL 3 HARI KEDEPAN
     const maxDeadline =
       new Date(
         now.getTime() +
@@ -304,12 +271,8 @@ export async function POST(
             1000
       )
 
-    /**
-     * =====================================================
-     * AMBIL TUGAS
-     * =====================================================
-     */
-
+    
+      // GET TUGAS
     const {
       data: tugas,
       error: tugasError,
@@ -354,12 +317,8 @@ export async function POST(
       throw tugasError
     }
 
-    /**
-     * =====================================================
-     * STATISTIK
-     * =====================================================
-     */
-
+    
+    // STATISTIK
     let notificationsCreated = 0
     let notificationsSkipped = 0
     let notificationsFailed = 0
@@ -368,11 +327,8 @@ export async function POST(
       tugas?.length ?? 0
 
     /**
-     * =====================================================
-     * CACHE PENGATURAN USER
-     * =====================================================
-     *
-     * Supaya tidak query pengaturan berkali-kali
+    
+     * CACHE PENGATURAN USER Supaya tidak query pengaturan berkali-kali
      * untuk user yang sama.
      */
 
@@ -382,12 +338,8 @@ export async function POST(
         PengaturanPengguna
       >()
 
-    /**
-     * =====================================================
-     * LOOP TUGAS
-     * =====================================================
-     */
-
+    
+    // LOOP TUGAS
     for (
       const task of tugas ?? []
     ) {
@@ -396,18 +348,10 @@ export async function POST(
       }
 
       /**
-       * ===================================================
-       * CEK STATUS TERBARU
-       * ===================================================
-       *
-       * Sangat penting.
-       *
-       * Misalnya:
-       *
+        VALIDASI PNEGECEKAN TUGAS
        * Cron mengambil tugas jam 12:00
        * User menyelesaikan tugas jam 12:01
        * Cron memproses tugas jam 12:02
-       *
        * Maka tugas tidak boleh dikirim notifikasi.
        */
 
@@ -488,12 +432,8 @@ export async function POST(
         deadline.getTime() -
         now.getTime()
 
-      /**
-       * ===================================================
-       * AMBIL PENGATURAN USER
-       * ===================================================
-       */
-
+      
+        // GET PENGATURANN USER
       let settings =
         settingsCache.get(
           task.pengguna_id
@@ -562,13 +502,7 @@ export async function POST(
         )
       }
 
-      /**
-       * ===================================================
-       * PUSH NOTIFICATION OFF
-       * ===================================================
-       *
-       * Jika user mematikan push notification,
-       * jangan kirim FCM.
+      /** PUSH NOTIFICATION OFF Jika user mematikan push notification,jangan kirim FCM.
        */
 
       if (
@@ -582,24 +516,14 @@ export async function POST(
         continue
       }
 
-      /**
-       * ===================================================
-       * TENTUKAN TIPE NOTIFIKASI
-       * ===================================================
-       */
-
+    //  TENTUKAN TIPE  NOTIFIKASI
       let notificationType:
         | 'deadline_mendekat'
         | 'deadline_hari_ini'
         | 'deadline_terlambat'
         | null = null
 
-      /**
-       * ================================================
-       * 1. DEADLINE SUDAH TERLAMBAT
-       * ================================================
-       */
-
+      // DEADLINE SUDAH TERLAMBAT
       if (remaining <= 0) {
         if (
           settings.notifikasi_tugas_terlambat
@@ -609,12 +533,7 @@ export async function POST(
         }
       }
 
-      /**
-       * ================================================
-       * 2. DEADLINE HARI INI
-       * ================================================
-       */
-
+      // DEADLINE HARI INI
       else if (
         isTodayWIB(
           deadline,
@@ -629,12 +548,8 @@ export async function POST(
         }
       }
 
-      /**
-       * ================================================
-       * 3. DEADLINE MENDEKAT
-       * ================================================
-       */
-
+      
+      // DEADLINE MENDEKAT
       else if (
         settings.notifikasi_deadline_mendekat &&
         isReminderReached(
@@ -655,24 +570,14 @@ export async function POST(
         continue
       }
 
-      /**
-       * ===================================================
-       * DEDUPE KEY
-       * ===================================================
-       *
-       * Satu tugas + satu tipe notifikasi
-       * hanya dikirim satu kali.
-       */
+      
+      
+        // DEDUPE KEY Satu tugas + satu tipe notifikasi hanya dikirim satu kali./
 
       const dedupeKey =
         `${task.id}:${notificationType}`
 
-      /**
-       * ===================================================
-       * CEK APAKAH SUDAH PERNAH DIKIRIM
-       * ===================================================
-       */
-
+        // VALIDIASI CEK APAKAH SUDAH DI KIRIM
       const {
         data: existing,
         error:
@@ -709,12 +614,7 @@ export async function POST(
         continue
       }
 
-      /**
-       * ===================================================
-       * AMBIL FCM TOKEN
-       * ===================================================
-       */
-
+      // GET FCM TOKEN
       const {
         data: tokens,
         error:
@@ -763,12 +663,7 @@ export async function POST(
         continue
       }
 
-      /**
-       * ===================================================
-       * CONTENT
-       * ===================================================
-       */
-
+    //  CONTENT
       const content =
         getNotificationContent(
           notificationType,
@@ -776,12 +671,7 @@ export async function POST(
           remaining
         )
 
-      /**
-       * ===================================================
-       * DATA FCM
-       * ===================================================
-       */
-
+        // DATA FCM
       const fcmData = {
         tugas_id:
           task.id,
@@ -811,12 +701,7 @@ export async function POST(
           `/dashboard/tugas/${task.id}`,
       }
 
-      /**
-       * ===================================================
-       * KIRIM KE SEMUA DEVICE
-       * ===================================================
-       */
-
+      // KIRIM KESEMUA DEVICE
       let successfulSends = 0
 
       for (
@@ -859,13 +744,10 @@ export async function POST(
               },
             }
           )
-
           successfulSends++
-
           /**
            * Update penggunaan token
            */
-
           await supabaseAdmin
             .from('fcm_tokens')
             .update({
@@ -913,11 +795,7 @@ export async function POST(
         }
       }
 
-      /**
-       * ===================================================
-       * SIMPAN NOTIFIKASI
-       * ===================================================
-       */
+      // Simpan Notifikasi 
 
       if (
         successfulSends > 0
@@ -956,10 +834,9 @@ export async function POST(
               dedupeKey,
           })
 
-        /**
-         * Duplicate tidak dianggap
-         * sebagai error fatal.
-         */
+
+        //  Duplicate tidak dianggap
+        //  sebagai error fatal.
 
         if (
           insertError
@@ -991,12 +868,7 @@ export async function POST(
       }
     }
 
-    /**
-     * =====================================================
-     * RESPONSE
-     * =====================================================
-     */
-
+    //  * RESPONSE
     return NextResponse.json({
       success: true,
 

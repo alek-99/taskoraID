@@ -1,6 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useState,
+} from 'react'
+
 import {
   Bell,
   BellRing,
@@ -9,16 +14,14 @@ import {
   ChevronDown,
   Eye,
   Loader2,
-  Monitor,
-  Moon,
-  Palette,
   RefreshCw,
   Settings2,
-  Sun,
   Volume2,
 } from 'lucide-react'
 
-type Theme = 'light' | 'dark' | 'system'
+/* =========================================================
+   TYPES
+========================================================= */
 
 type Pengaturan = {
   id: string
@@ -42,11 +45,11 @@ type Pengaturan = {
     | '1_jam'
 
   tampilkan_tugas_dashboard: boolean
-//   tampilkan_deadline_dashboard: boolean
-//   tampilkan_tugas_selesai: boolean
-
-  tema: Theme
 }
+
+/* =========================================================
+   REMINDER OPTIONS
+========================================================= */
 
 const reminderOptions = [
   {
@@ -79,6 +82,10 @@ const reminderOptions = [
   },
 ]
 
+/* =========================================================
+   NOTIFICATION ITEMS
+========================================================= */
+
 const notificationItems = [
   {
     key: 'notifikasi_tugas_baru' as const,
@@ -87,6 +94,7 @@ const notificationItems = [
       'Dapatkan notifikasi ketika tugas baru ditambahkan.',
     icon: Bell,
   },
+
   {
     key: 'notifikasi_deadline_mendekat' as const,
     title: 'Deadline mendekat',
@@ -94,6 +102,7 @@ const notificationItems = [
       'Ingatkan ketika deadline tugas sudah semakin dekat.',
     icon: CalendarClock,
   },
+
   {
     key: 'notifikasi_deadline_hari_ini' as const,
     title: 'Deadline hari ini',
@@ -101,6 +110,7 @@ const notificationItems = [
       'Dapatkan pengingat ketika tugas memiliki deadline hari ini.',
     icon: BellRing,
   },
+
   {
     key: 'notifikasi_tugas_terlambat' as const,
     title: 'Tugas terlambat',
@@ -108,6 +118,7 @@ const notificationItems = [
       'Berikan notifikasi ketika deadline tugas sudah terlewati.',
     icon: Volume2,
   },
+
   {
     key: 'notifikasi_tugas_selesai' as const,
     title: 'Tugas selesai',
@@ -117,7 +128,15 @@ const notificationItems = [
   },
 ]
 
+/* =========================================================
+   PAGE
+========================================================= */
+
 export default function SettingsPage() {
+  /* =======================================================
+     STATE
+  ======================================================= */
+
   const [settings, setSettings] =
     useState<Pengaturan | null>(null)
 
@@ -133,7 +152,11 @@ export default function SettingsPage() {
   const [success, setSuccess] =
     useState<string | null>(null)
 
-  async function loadSettings() {
+  /* =======================================================
+     LOAD SETTINGS
+  ======================================================= */
+
+  const loadSettings = useCallback(async () => {
     try {
       setLoading(true)
       setError(null)
@@ -146,8 +169,7 @@ export default function SettingsPage() {
         }
       )
 
-      const result =
-        await response.json()
+      const result = await response.json()
 
       if (
         !response.ok ||
@@ -159,7 +181,9 @@ export default function SettingsPage() {
         )
       }
 
-      setSettings(result.data)
+      setSettings(
+        result.data as Pengaturan
+      )
     } catch (err) {
       console.error(
         'Gagal mengambil pengaturan:',
@@ -174,11 +198,19 @@ export default function SettingsPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
+
+  /* =======================================================
+     INITIAL LOAD
+  ======================================================= */
 
   useEffect(() => {
     loadSettings()
-  }, [])
+  }, [loadSettings])
+
+  /* =======================================================
+     UPDATE SETTING
+  ======================================================= */
 
   async function updateSetting(
     field: keyof Pengaturan,
@@ -189,9 +221,7 @@ export default function SettingsPage() {
     const previousValue =
       settings[field]
 
-    /**
-     * Optimistic update.
-     */
+    /* Optimistic update */
     setSettings((current) =>
       current
         ? {
@@ -233,17 +263,15 @@ export default function SettingsPage() {
         )
       }
 
-      /**
-       * Gunakan data dari server
-       * agar state benar-benar sinkron.
-       */
-      setSettings(result.data)
-
-      setSuccess(
-        'Pengaturan disimpan.'
+      setSettings(
+        result.data as Pengaturan
       )
 
-      setTimeout(() => {
+      setSuccess(
+        'Pengaturan berhasil disimpan.'
+      )
+
+      window.setTimeout(() => {
         setSuccess(null)
       }, 2000)
     } catch (err) {
@@ -252,9 +280,7 @@ export default function SettingsPage() {
         err
       )
 
-      /**
-       * Rollback.
-       */
+      /* Rollback */
       setSettings((current) =>
         current
           ? {
@@ -273,6 +299,10 @@ export default function SettingsPage() {
       setSaving(null)
     }
   }
+
+  /* =======================================================
+     TOGGLE SETTING
+  ======================================================= */
 
   function toggleSetting(
     field: keyof Pengaturan
@@ -295,35 +325,265 @@ export default function SettingsPage() {
     )
   }
 
+  /* =======================================================
+     LOADING
+  ======================================================= */
+
   if (loading) {
     return (
-      <main className="min-h-screen bg-slate-50 px-4 py-6 dark:bg-slate-950">
-        <div className="mx-auto flex max-w-3xl items-center justify-center py-24">
-          <div className="flex items-center gap-3 text-sm text-slate-500 dark:text-slate-400">
-            <Loader2 className="h-5 w-5 animate-spin" />
-            Memuat pengaturan...
+      <main
+        className="
+          min-h-screen
+          bg-slate-50
+          px-4
+          py-6
+          sm:px-6
+          lg:px-8
+          dark:bg-slate-950
+        "
+      >
+        <div
+          className="
+            mx-auto
+            max-w-3xl
+            animate-pulse
+          "
+        >
+          {/* Header skeleton */}
+
+          <div
+            className="
+              mb-7
+              flex
+              items-start
+              gap-4
+            "
+          >
+            <div
+              className="
+                h-11
+                w-11
+                shrink-0
+                rounded-xl
+                bg-slate-200
+                dark:bg-slate-800
+              "
+            />
+
+            <div className="space-y-2">
+              <div
+                className="
+                  h-6
+                  w-48
+                  rounded-md
+                  bg-slate-200
+                  dark:bg-slate-800
+                "
+              />
+
+              <div
+                className="
+                  h-4
+                  w-72
+                  rounded-md
+                  bg-slate-200
+                  dark:bg-slate-800
+                "
+              />
+            </div>
           </div>
+
+          {/* Skeleton sections */}
+
+          {[1, 2, 3, 4].map(
+            (item) => (
+              <div
+                key={item}
+                className="
+                  mb-5
+                  overflow-hidden
+                  rounded-2xl
+                  border
+                  border-slate-200
+                  bg-white
+                  dark:border-slate-800
+                  dark:bg-slate-900
+                "
+              >
+                <div
+                  className="
+                    border-b
+                    border-slate-100
+                    px-5
+                    py-4
+                    dark:border-slate-800
+                  "
+                >
+                  <div
+                    className="
+                      h-5
+                      w-40
+                      rounded
+                      bg-slate-200
+                      dark:bg-slate-800
+                    "
+                  />
+                </div>
+
+                <div className="space-y-4 p-5">
+                  {[1, 2, 3].map(
+                    (row) => (
+                      <div
+                        key={row}
+                        className="
+                          flex
+                          items-center
+                          justify-between
+                        "
+                      >
+                        <div className="space-y-2">
+                          <div
+                            className="
+                              h-4
+                              w-36
+                              rounded
+                              bg-slate-200
+                              dark:bg-slate-800
+                            "
+                          />
+
+                          <div
+                            className="
+                              h-3
+                              w-56
+                              rounded
+                              bg-slate-200
+                              dark:bg-slate-800
+                            "
+                          />
+                        </div>
+
+                        <div
+                          className="
+                            h-6
+                            w-11
+                            rounded-full
+                            bg-slate-200
+                            dark:bg-slate-800
+                          "
+                        />
+                      </div>
+                    )
+                  )}
+                </div>
+              </div>
+            )
+          )}
         </div>
       </main>
     )
   }
 
+  /* =======================================================
+     ERROR / NO DATA
+  ======================================================= */
+
   if (!settings) {
     return (
-      <main className="min-h-screen bg-slate-50 px-4 py-6 dark:bg-slate-950">
-        <div className="mx-auto max-w-3xl">
-          <div className="rounded-2xl border border-red-200 bg-white p-6 text-center shadow-sm dark:border-red-900/50 dark:bg-slate-900">
-            <p className="text-sm text-red-600 dark:text-red-400">
+      <main
+        className="
+          min-h-screen
+          bg-slate-50
+          px-4
+          py-6
+          dark:bg-slate-950
+        "
+      >
+        <div
+          className="
+            mx-auto
+            max-w-3xl
+          "
+        >
+          <div
+            className="
+              rounded-2xl
+              border
+              border-red-200
+              bg-white
+              p-6
+              text-center
+              shadow-sm
+              dark:border-red-900/50
+              dark:bg-slate-900
+            "
+          >
+            <div
+              className="
+                mx-auto
+                mb-4
+                flex
+                h-12
+                w-12
+                items-center
+                justify-center
+                rounded-full
+                bg-red-50
+                text-red-600
+                dark:bg-red-950/40
+                dark:text-red-400
+              "
+            >
+              <Settings2 className="h-5 w-5" />
+            </div>
+
+            <h2
+              className="
+                text-base
+                font-semibold
+                text-slate-900
+                dark:text-white
+              "
+            >
+              Pengaturan tidak tersedia
+            </h2>
+
+            <p
+              className="
+                mt-1
+                text-sm
+                text-red-600
+                dark:text-red-400
+              "
+            >
               {error ||
-                'Pengaturan tidak tersedia.'}
+                'Gagal mengambil data pengaturan.'}
             </p>
 
             <button
               type="button"
               onClick={loadSettings}
-              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-900"
+              className="
+                mt-5
+                inline-flex
+                items-center
+                gap-2
+                rounded-xl
+                bg-slate-900
+                px-4
+                py-2.5
+                text-sm
+                font-medium
+                text-white
+                transition
+                hover:bg-slate-800
+                dark:bg-white
+                dark:text-slate-900
+                dark:hover:bg-slate-200
+              "
             >
               <RefreshCw className="h-4 w-4" />
+
               Coba lagi
             </button>
           </div>
@@ -332,39 +592,127 @@ export default function SettingsPage() {
     )
   }
 
-  return (
-    <main className="min-h-screen bg-slate-50 px-4 py-6 sm:px-6 lg:px-8 dark:bg-slate-950">
-      <div className="mx-auto max-w-3xl">
+  /* =======================================================
+     MAIN
+  ======================================================= */
 
-        {/* Header */}
+  return (
+    <main
+      className="
+        min-h-screen
+        bg-slate-50
+        px-4
+        py-6
+        sm:px-6
+        lg:px-8
+        dark:bg-slate-950
+      "
+    >
+      <div
+        className="
+          mx-auto
+          max-w-3xl
+        "
+      >
+        {/* =================================================
+            HEADER
+        ================================================== */}
+
         <header className="mb-7">
-          <div className="flex items-start gap-4">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-900">
+          <div
+            className="
+              flex
+              items-start
+              gap-4
+            "
+          >
+            <div
+              className="
+                flex
+                h-11
+                w-11
+                shrink-0
+                items-center
+                justify-center
+                rounded-xl
+                bg-slate-900
+                text-white
+                shadow-sm
+                dark:bg-white
+                dark:text-slate-900
+              "
+            >
               <Settings2 className="h-5 w-5" />
             </div>
 
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              <h1
+                className="
+                  text-2xl
+                  font-bold
+                  tracking-tight
+                  text-slate-900
+                  dark:text-white
+                "
+              >
                 Pengaturan Sistem
               </h1>
 
-              <p className="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-400">
-                Kelola preferensi notifikasi,
-                pengingat tugas, dan tampilan
-                aplikasi.
+              <p
+                className="
+                  mt-1
+                  text-sm
+                  leading-6
+                  text-slate-500
+                  dark:text-slate-400
+                "
+              >
+                Kelola preferensi
+                notifikasi, pengingat
+                tugas, dan tampilan
+                dashboard.
               </p>
             </div>
           </div>
         </header>
 
-        {/* Feedback */}
+        {/* =================================================
+            FEEDBACK
+        ================================================== */}
+
         {(error || success) && (
           <div
-            className={`mb-5 flex items-center justify-between rounded-xl border px-4 py-3 text-sm ${
-              error
-                ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-400'
-                : 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-400'
-            }`}
+            className={`
+              mb-5
+              flex
+              items-center
+              justify-between
+              rounded-xl
+              border
+              px-4
+              py-3
+              text-sm
+
+              ${
+                error
+                  ? `
+                    border-red-200
+                    bg-red-50
+                    text-red-700
+                    dark:border-red-900/50
+                    dark:bg-red-950/30
+                    dark:text-red-400
+                  `
+                  : `
+                    border-emerald-200
+                    bg-emerald-50
+                    text-emerald-700
+                    dark:border-emerald-900/50
+                    dark:bg-emerald-950/30
+                    dark:text-emerald-400
+                  `
+              }
+            `}
           >
             <span>
               {error || success}
@@ -376,7 +724,13 @@ export default function SettingsPage() {
                 onClick={() =>
                   setError(null)
                 }
-                className="ml-4 text-xs font-medium"
+                className="
+                  ml-4
+                  text-xs
+                  font-medium
+                  underline
+                  underline-offset-2
+                "
               >
                 Tutup
               </button>
@@ -385,29 +739,89 @@ export default function SettingsPage() {
         )}
 
         <div className="space-y-5">
+          {/* =================================================
+              NOTIFIKASI TUGAS
+          ================================================== */}
 
-          {/* NOTIFIKASI */}
-          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <div className="border-b border-slate-100 px-5 py-4 dark:border-slate-800">
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+          <section
+            className="
+              overflow-hidden
+              rounded-2xl
+              border
+              border-slate-200
+              bg-white
+              shadow-sm
+              dark:border-slate-800
+              dark:bg-slate-900
+            "
+          >
+            <div
+              className="
+                border-b
+                border-slate-100
+                px-5
+                py-4
+                dark:border-slate-800
+              "
+            >
+              <div
+                className="
+                  flex
+                  items-center
+                  gap-3
+                "
+              >
+                <div
+                  className="
+                    flex
+                    h-9
+                    w-9
+                    items-center
+                    justify-center
+                    rounded-lg
+                    bg-slate-100
+                    text-slate-700
+                    dark:bg-slate-800
+                    dark:text-slate-200
+                  "
+                >
                   <Bell className="h-4 w-4" />
                 </div>
 
                 <div>
-                  <h2 className="font-semibold text-slate-900 dark:text-white">
+                  <h2
+                    className="
+                      font-semibold
+                      text-slate-900
+                      dark:text-white
+                    "
+                  >
                     Notifikasi Tugas
                   </h2>
 
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                    Pilih jenis aktivitas tugas
-                    yang ingin diberitahukan.
+                  <p
+                    className="
+                      mt-0.5
+                      text-xs
+                      text-slate-500
+                      dark:text-slate-400
+                    "
+                  >
+                    Pilih jenis aktivitas
+                    tugas yang ingin
+                    diberitahukan.
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            <div
+              className="
+                divide-y
+                divide-slate-100
+                dark:divide-slate-800
+              "
+            >
               {notificationItems.map(
                 (item) => {
                   const Icon =
@@ -419,20 +833,70 @@ export default function SettingsPage() {
                   return (
                     <div
                       key={item.key}
-                      className="flex items-center justify-between gap-4 px-5 py-4"
+                      className="
+                        flex
+                        items-center
+                        justify-between
+                        gap-4
+                        px-5
+                        py-4
+                      "
                     >
-                      <div className="flex min-w-0 items-center gap-3">
-                        <div className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-slate-500 sm:flex dark:bg-slate-800/70 dark:text-slate-400">
+                      <div
+                        className="
+                          flex
+                          min-w-0
+                          items-center
+                          gap-3
+                        "
+                      >
+                        <div
+                          className="
+                            hidden
+                            h-9
+                            w-9
+                            shrink-0
+                            items-center
+                            justify-center
+                            rounded-lg
+                            bg-slate-50
+                            text-slate-500
+                            sm:flex
+                            dark:bg-slate-800/70
+                            dark:text-slate-400
+                          "
+                        >
                           <Icon className="h-4 w-4" />
                         </div>
 
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium text-slate-800 dark:text-slate-100">
+                        <div
+                          className="
+                            min-w-0
+                          "
+                        >
+                          <p
+                            className="
+                              text-sm
+                              font-medium
+                              text-slate-800
+                              dark:text-slate-100
+                            "
+                          >
                             {item.title}
                           </p>
 
-                          <p className="mt-0.5 text-xs leading-5 text-slate-500 dark:text-slate-400">
-                            {item.description}
+                          <p
+                            className="
+                              mt-0.5
+                              text-xs
+                              leading-5
+                              text-slate-500
+                              dark:text-slate-400
+                            "
+                          >
+                            {
+                              item.description
+                            }
                           </p>
                         </div>
                       </div>
@@ -456,22 +920,80 @@ export default function SettingsPage() {
             </div>
           </section>
 
-          {/* PUSH */}
-          <section className="rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center justify-between gap-4 px-5 py-5">
-              <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+          {/* =================================================
+              PUSH NOTIFICATION
+          ================================================== */}
+
+          <section
+            className="
+              rounded-2xl
+              border
+              border-slate-200
+              bg-white
+              shadow-sm
+              dark:border-slate-800
+              dark:bg-slate-900
+            "
+          >
+            <div
+              className="
+                flex
+                items-center
+                justify-between
+                gap-4
+                px-5
+                py-5
+              "
+            >
+              <div
+                className="
+                  flex
+                  min-w-0
+                  items-center
+                  gap-3
+                "
+              >
+                <div
+                  className="
+                    flex
+                    h-10
+                    w-10
+                    shrink-0
+                    items-center
+                    justify-center
+                    rounded-xl
+                    bg-slate-100
+                    text-slate-700
+                    dark:bg-slate-800
+                    dark:text-slate-200
+                  "
+                >
                   <BellRing className="h-5 w-5" />
                 </div>
 
                 <div>
-                  <h2 className="font-semibold text-slate-900 dark:text-white">
+                  <h2
+                    className="
+                      font-semibold
+                      text-slate-900
+                      dark:text-white
+                    "
+                  >
                     Push Notification
                   </h2>
 
-                  <p className="mt-0.5 text-xs leading-5 text-slate-500 dark:text-slate-400">
-                    Izinkan aplikasi mengirim
-                    notifikasi ke perangkat Anda.
+                  <p
+                    className="
+                      mt-0.5
+                      text-xs
+                      leading-5
+                      text-slate-500
+                      dark:text-slate-400
+                    "
+                  >
+                    Izinkan aplikasi
+                    mengirim notifikasi
+                    ke perangkat Anda.
                   </p>
                 </div>
               </div>
@@ -493,21 +1015,75 @@ export default function SettingsPage() {
             </div>
           </section>
 
-          {/* PENGINGAT DEADLINE */}
-          <section className="rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <div className="border-b border-slate-100 px-5 py-4 dark:border-slate-800">
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+          {/* =================================================
+              PENGINGAT DEADLINE
+          ================================================== */}
+
+          <section
+            className="
+              rounded-2xl
+              border
+              border-slate-200
+              bg-white
+              shadow-sm
+              dark:border-slate-800
+              dark:bg-slate-900
+            "
+          >
+            <div
+              className="
+                border-b
+                border-slate-100
+                px-5
+                py-4
+                dark:border-slate-800
+              "
+            >
+              <div
+                className="
+                  flex
+                  items-center
+                  gap-3
+                "
+              >
+                <div
+                  className="
+                    flex
+                    h-9
+                    w-9
+                    items-center
+                    justify-center
+                    rounded-lg
+                    bg-slate-100
+                    text-slate-700
+                    dark:bg-slate-800
+                    dark:text-slate-200
+                  "
+                >
                   <CalendarClock className="h-4 w-4" />
                 </div>
 
                 <div>
-                  <h2 className="font-semibold text-slate-900 dark:text-white">
+                  <h2
+                    className="
+                      font-semibold
+                      text-slate-900
+                      dark:text-white
+                    "
+                  >
                     Pengingat Deadline
                   </h2>
 
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                    Tentukan kapan pengingat deadline
+                  <p
+                    className="
+                      mt-0.5
+                      text-xs
+                      text-slate-500
+                      dark:text-slate-400
+                    "
+                  >
+                    Tentukan kapan
+                    pengingat deadline
                     dikirim.
                   </p>
                 </div>
@@ -517,7 +1093,14 @@ export default function SettingsPage() {
             <div className="px-5 py-5">
               <label
                 htmlFor="deadline-reminder"
-                className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200"
+                className="
+                  mb-2
+                  block
+                  text-sm
+                  font-medium
+                  text-slate-700
+                  dark:text-slate-200
+                "
               >
                 Ingatkan saya
               </label>
@@ -538,7 +1121,34 @@ export default function SettingsPage() {
                       event.target.value
                     )
                   }
-                  className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 pr-10 text-sm text-slate-700 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="
+                    w-full
+                    appearance-none
+                    rounded-xl
+                    border
+                    border-slate-200
+                    bg-slate-50
+                    px-4
+                    py-3
+                    pr-10
+                    text-sm
+                    text-slate-700
+                    outline-none
+                    transition
+
+                    focus:border-slate-400
+                    focus:ring-2
+                    focus:ring-slate-200
+
+                    disabled:cursor-not-allowed
+                    disabled:opacity-60
+
+                    dark:border-slate-700
+                    dark:bg-slate-800
+                    dark:text-slate-200
+                    dark:focus:border-slate-500
+                    dark:focus:ring-slate-700
+                  "
                 >
                   {reminderOptions.map(
                     (option) => (
@@ -558,38 +1168,120 @@ export default function SettingsPage() {
 
                 {saving ===
                 'pengingat_deadline' ? (
-                  <Loader2 className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-slate-400" />
+                  <Loader2
+                    className="
+                      pointer-events-none
+                      absolute
+                      right-3
+                      top-1/2
+                      h-4
+                      w-4
+                      -translate-y-1/2
+                      animate-spin
+                      text-slate-400
+                    "
+                  />
                 ) : (
-                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <ChevronDown
+                    className="
+                      pointer-events-none
+                      absolute
+                      right-3
+                      top-1/2
+                      h-4
+                      w-4
+                      -translate-y-1/2
+                      text-slate-400
+                    "
+                  />
                 )}
               </div>
             </div>
           </section>
 
-          {/* TAMPILAN */}
-          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <div className="border-b border-slate-100 px-5 py-4 dark:border-slate-800">
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+          {/* =================================================
+              DASHBOARD
+          ================================================== */}
+
+          <section
+            className="
+              overflow-hidden
+              rounded-2xl
+              border
+              border-slate-200
+              bg-white
+              shadow-sm
+              dark:border-slate-800
+              dark:bg-slate-900
+            "
+          >
+            <div
+              className="
+                border-b
+                border-slate-100
+                px-5
+                py-4
+                dark:border-slate-800
+              "
+            >
+              <div
+                className="
+                  flex
+                  items-center
+                  gap-3
+                "
+              >
+                <div
+                  className="
+                    flex
+                    h-9
+                    w-9
+                    items-center
+                    justify-center
+                    rounded-lg
+                    bg-slate-100
+                    text-slate-700
+                    dark:bg-slate-800
+                    dark:text-slate-200
+                  "
+                >
                   <Eye className="h-4 w-4" />
                 </div>
 
                 <div>
-                  <h2 className="font-semibold text-slate-900 dark:text-white">
-                    Tampilan
+                  <h2
+                    className="
+                      font-semibold
+                      text-slate-900
+                      dark:text-white
+                    "
+                  >
+                    Dashboard
                   </h2>
 
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                    Atur informasi yang ditampilkan
-                    pada dashboard.
+                  <p
+                    className="
+                      mt-0.5
+                      text-xs
+                      text-slate-500
+                      dark:text-slate-400
+                    "
+                  >
+                    Atur informasi yang
+                    ditampilkan pada
+                    dashboard.
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
-
-              {/* MASTER TASK DASHBOARD */}
+            <div
+              className="
+                divide-y
+                divide-slate-100
+                dark:divide-slate-800
+              "
+            >
               <SettingRow
                 title="Tampilkan tugas pada dashboard"
                 description="Menampilkan ringkasan statistik dan deadline tugas pada dashboard."
@@ -606,85 +1298,27 @@ export default function SettingsPage() {
                   )
                 }
               />
-
             </div>
           </section>
 
-          {/* TEMA */}
-          <section className="rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <div className="border-b border-slate-100 px-5 py-4 dark:border-slate-800">
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                  <Palette className="h-4 w-4" />
-                </div>
+          {/* =================================================
+              FOOTER
+          ================================================== */}
 
-                <div>
-                  <h2 className="font-semibold text-slate-900 dark:text-white">
-                    Tema
-                  </h2>
-
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                    Pilih tampilan aplikasi yang
-                    nyaman untuk Anda.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-3 p-5">
-              <ThemeButton
-                value="light"
-                current={settings.tema}
-                icon={Sun}
-                label="Terang"
-                loading={
-                  saving === 'tema'
-                }
-                onClick={() =>
-                  updateSetting(
-                    'tema',
-                    'light'
-                  )
-                }
-              />
-
-              <ThemeButton
-                value="dark"
-                current={settings.tema}
-                icon={Moon}
-                label="Gelap"
-                loading={
-                  saving === 'tema'
-                }
-                onClick={() =>
-                  updateSetting(
-                    'tema',
-                    'dark'
-                  )
-                }
-              />
-
-              <ThemeButton
-                value="system"
-                current={settings.tema}
-                icon={Monitor}
-                label="Sistem"
-                loading={
-                  saving === 'tema'
-                }
-                onClick={() =>
-                  updateSetting(
-                    'tema',
-                    'system'
-                  )
-                }
-              />
-            </div>
-          </section>
-
-          {/* FOOTER */}
-          <div className="flex items-center justify-center gap-2 py-3 text-xs text-slate-400 dark:text-slate-500">
+          <div
+            className="
+              flex
+              items-center
+              justify-center
+              gap-2
+              py-3
+              text-xs
+              text-slate-400
+              dark:text-slate-500
+            "
+          >
             <Check className="h-3.5 w-3.5" />
+
             Perubahan disimpan otomatis
           </div>
         </div>
@@ -715,27 +1349,86 @@ function Toggle({
       aria-checked={checked}
       disabled={loading}
       onClick={onClick}
-      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-slate-300 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:focus:ring-slate-700 dark:focus:ring-offset-slate-900 ${
-        checked
-          ? 'bg-slate-900 dark:bg-white'
-          : 'bg-slate-200 dark:bg-slate-700'
-      }`}
+      className={`
+        relative
+        inline-flex
+        h-6
+        w-11
+        shrink-0
+        cursor-pointer
+        items-center
+        rounded-full
+        p-0.5
+        transition-all
+        duration-200
+
+        focus:outline-none
+        focus:ring-2
+        focus:ring-slate-300
+        focus:ring-offset-2
+
+        disabled:cursor-not-allowed
+        disabled:opacity-60
+
+        dark:focus:ring-slate-700
+        dark:focus:ring-offset-slate-900
+
+        ${
+          checked
+            ? `
+              bg-slate-900
+              dark:bg-white
+            `
+            : `
+              bg-slate-200
+              dark:bg-slate-700
+            `
+        }
+      `}
     >
       {loading ? (
         <Loader2
-          className={`absolute left-1/2 top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 animate-spin ${
-            checked
-              ? 'text-white dark:text-slate-900'
-              : 'text-slate-500'
-          }`}
+          className={`
+            absolute
+            left-1/2
+            top-1/2
+            h-3.5
+            w-3.5
+            -translate-x-1/2
+            -translate-y-1/2
+            animate-spin
+
+            ${
+              checked
+                ? `
+                  text-white
+                  dark:text-slate-900
+                `
+                : `
+                  text-slate-500
+                  dark:text-slate-300
+                `
+            }
+          `}
         />
       ) : (
         <span
-          className={`block h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 dark:bg-slate-100 ${
-            checked
-              ? 'translate-x-5'
-              : 'translate-x-0'
-          }`}
+          className={`
+            block
+            h-5
+            w-5
+            rounded-full
+            bg-white
+            shadow-sm
+            transition-transform
+            duration-200
+
+            ${
+              checked
+                ? 'translate-x-5'
+                : 'translate-x-0'
+            }
+          `}
         />
       )}
     </button>
@@ -762,13 +1455,37 @@ function SettingRow({
   onClick,
 }: SettingRowProps) {
   return (
-    <div className="flex items-center justify-between gap-4 px-5 py-4">
+    <div
+      className="
+        flex
+        items-center
+        justify-between
+        gap-4
+        px-5
+        py-4
+      "
+    >
       <div className="min-w-0">
-        <p className="text-sm font-medium text-slate-800 dark:text-slate-100">
+        <p
+          className="
+            text-sm
+            font-medium
+            text-slate-800
+            dark:text-slate-100
+          "
+        >
           {title}
         </p>
 
-        <p className="mt-0.5 text-xs leading-5 text-slate-500 dark:text-slate-400">
+        <p
+          className="
+            mt-0.5
+            text-xs
+            leading-5
+            text-slate-500
+            dark:text-slate-400
+          "
+        >
           {description}
         </p>
       </div>
@@ -779,59 +1496,5 @@ function SettingRow({
         onClick={onClick}
       />
     </div>
-  )
-}
-
-/* =========================================================
-   THEME BUTTON
-========================================================= */
-
-interface ThemeButtonProps {
-  value: Theme
-  current: Theme
-  icon: React.ComponentType<{
-    className?: string
-  }>
-  label: string
-  loading?: boolean
-  onClick: () => void
-}
-
-function ThemeButton({
-  value,
-  current,
-  icon: Icon,
-  label,
-  loading = false,
-  onClick,
-}: ThemeButtonProps) {
-  const active =
-    value === current
-
-  return (
-    <button
-      type="button"
-      disabled={loading}
-      onClick={onClick}
-      className={`relative flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-medium transition ${
-        active
-          ? 'border-slate-900 bg-slate-900 text-white shadow-sm dark:border-white dark:bg-white dark:text-slate-900'
-          : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
-      } disabled:cursor-not-allowed disabled:opacity-60`}
-    >
-      {loading && active ? (
-        <Loader2 className="h-5 w-5 animate-spin" />
-      ) : (
-        <Icon className="h-5 w-5" />
-      )}
-
-      <span>{label}</span>
-
-      {active && !loading && (
-        <span className="absolute right-2 top-2">
-          <Check className="h-3.5 w-3.5" />
-        </span>
-      )}
-    </button>
   )
 }

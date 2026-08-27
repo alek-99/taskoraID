@@ -25,6 +25,8 @@ export const getUserProfile = cache(async () => {
       email,
       role,
       foto_url,
+      jurusan,
+      prodi,
       is_active,
       no_wa,
       created_at

@@ -1,87 +1,85 @@
-'use client';
+'use client'
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react'
 import {
   CalendarDays,
   BookOpen,
   GraduationCap,
   Clock3,
   Loader2,
-} from 'lucide-react';
+  ArrowUpRight,
+} from 'lucide-react'
 
-import { createClient } from '@/lib/supabase/client';
+import { createClient } from '@/lib/supabase/client'
 
 interface StatItem {
-  id: string;
-  label: string;
-  value: number | string;
-  icon: React.ElementType;
-  gradient: string;
-  borderAccent: string;
-  badgeBg: string;
-  badgeText: string;
-  iconBg: string;
-  iconColor: string;
-  glowColor: string;
+  id: string
+  label: string
+  value: number | string
+  icon: React.ElementType
+  iconBg: string
+  iconColor: string
+  accent: string
+  glow: string
+  badgeBg: string
+  badgeText: string
 }
 
 interface MataKuliah {
-  id: string;
-  pengguna_id: string;
-  kode: string;
-  nama: string;
-  sks: number | null;
-  semester: number | null;
-  dosen: string | null;
-  kelas: string | null;
-  is_active: boolean | null;
+  id: string
+  pengguna_id: string
+  kode: string
+  nama: string
+  sks: number | null
+  semester: number | null
+  dosen: string | null
+  kelas: string | null
+  is_active: boolean | null
 }
 
 interface Jadwal {
-  id: string;
-  pengguna_id: string;
-  mata_kuliah_id: string;
-  hari: string;
-  jam_mulai: string;
-  jam_selesai: string;
-  ruangan: string | null;
-  catatan: string | null;
-  is_active: boolean | null;
+  id: string
+  pengguna_id: string
+  mata_kuliah_id: string
+  hari: string
+  jam_mulai: string
+  jam_selesai: string
+  ruangan: string | null
+  catatan: string | null
+  is_active: boolean | null
 }
 
 export const Stats: React.FC = () => {
-  const supabase = createClient();
+  const supabase = createClient()
 
-  const [mataKuliah, setMataKuliah] = useState<MataKuliah[]>([]);
-  const [jadwal, setJadwal] = useState<Jadwal[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [mataKuliah, setMataKuliah] = useState<MataKuliah[]>([])
+  const [jadwal, setJadwal] = useState<Jadwal[]>([])
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    let mounted = true;
+    let mounted = true
 
     const fetchStats = async () => {
       try {
-        setLoading(true);
+        setLoading(true)
 
         // Ambil user yang sedang login
         const {
           data: { user },
           error: userError,
-        } = await supabase.auth.getUser();
+        } = await supabase.auth.getUser()
 
         if (userError) {
-          console.error('Gagal mendapatkan user:', userError);
-          return;
+          console.error('Gagal mendapatkan user:', userError)
+          return
         }
 
         if (!user) {
-          console.warn('User belum login.');
-          return;
+          console.warn('User belum login.')
+          return
         }
 
-        /*
-         * Ambil mata kuliah aktif milik user
-         */
+        // Ambil mata kuliah aktif milik user
         const {
           data: mataKuliahData,
           error: mataKuliahError,
@@ -105,18 +103,16 @@ export const Stats: React.FC = () => {
           })
           .order('nama', {
             ascending: true,
-          });
+          })
 
         if (mataKuliahError) {
           console.error(
             'Gagal mengambil data mata kuliah:',
             mataKuliahError
-          );
+          )
         }
 
-        /*
-         * Ambil seluruh jadwal aktif milik user
-         */
+        // Ambil seluruh jadwal aktif milik user
         const {
           data: jadwalData,
           error: jadwalError,
@@ -140,65 +136,48 @@ export const Stats: React.FC = () => {
           })
           .order('jam_mulai', {
             ascending: true,
-          });
+          })
 
         if (jadwalError) {
           console.error(
             'Gagal mengambil data jadwal:',
             jadwalError
-          );
+          )
         }
 
         if (mounted) {
-          setMataKuliah(mataKuliahData ?? []);
-          setJadwal(jadwalData ?? []);
+          setMataKuliah(mataKuliahData ?? [])
+          setJadwal(jadwalData ?? [])
         }
       } catch (error) {
-        console.error('Terjadi kesalahan:', error);
+        console.error('Terjadi kesalahan:', error)
       } finally {
         if (mounted) {
-          setLoading(false);
+          setLoading(false)
         }
       }
-    };
+    }
 
-    fetchStats();
+    fetchStats()
 
     return () => {
-      mounted = false;
-    };
-  }, [supabase]);
+      mounted = false
+    }
+  }, [supabase])
 
-  /*
-   * Total mata kuliah aktif
-   */
-  const totalMataKuliah = mataKuliah.length;
+  // Total mata kuliah aktif
+  const totalMataKuliah = mataKuliah.length
 
-  /*
-   * Total SKS
-   */
+  // Total SKS
   const totalSKS = mataKuliah.reduce(
     (total, item) => total + Number(item.sks ?? 0),
     0
-  );
+  )
 
-  /*
-   * Total seluruh jadwal aktif
-   */
-  const totalJadwal = jadwal.length;
+  // Total jadwal aktif
+  const totalJadwal = jadwal.length
 
-  /*
-   * Mendapatkan nama hari sekarang
-   *
-   * JavaScript:
-   * 0 = Minggu
-   * 1 = Senin
-   * 2 = Selasa
-   * 3 = Rabu
-   * 4 = Kamis
-   * 5 = Jumat
-   * 6 = Sabtu
-   */
+  // Nama hari sekarang
   const namaHari = [
     'Minggu',
     'Senin',
@@ -207,16 +186,14 @@ export const Stats: React.FC = () => {
     'Kamis',
     'Jumat',
     'Sabtu',
-  ];
+  ]
 
-  const hariIni = namaHari[new Date().getDay()];
+  const hariIni = namaHari[new Date().getDay()]
 
-  /*
-   * Jumlah jadwal pada hari ini
-   */
+  // Jumlah jadwal hari ini
   const jadwalHariIni = jadwal.filter(
     (item) => item.hari === hariIni
-  ).length;
+  ).length
 
   const statsData: StatItem[] = [
     {
@@ -224,189 +201,259 @@ export const Stats: React.FC = () => {
       label: 'Total Jadwal',
       value: loading ? '...' : totalJadwal,
       icon: CalendarDays,
-      gradient:
-        'from-orange-500/15 via-amber-500/5 to-transparent',
-      borderAccent:
-        'border-orange-200 dark:border-orange-800/60',
-      badgeBg:
-        'bg-orange-500/10 dark:bg-orange-500/20',
-      badgeText:
-        'text-orange-700 dark:text-orange-300',
-      iconBg:
-        'bg-gradient-to-tr from-orange-500 to-amber-400',
+      iconBg: 'bg-gradient-to-br from-orange-500 to-amber-400',
       iconColor: 'text-white',
-      glowColor: 'shadow-orange-500/20',
+      accent: 'group-hover:text-orange-600 dark:group-hover:text-orange-400',
+      glow: 'bg-orange-400/20',
+      badgeBg: 'bg-orange-500/10 dark:bg-orange-500/15',
+      badgeText: 'text-orange-700 dark:text-orange-300',
     },
     {
       id: 'courses',
       label: 'Mata Kuliah',
       value: loading ? '...' : totalMataKuliah,
       icon: BookOpen,
-      gradient:
-        'from-blue-500/15 via-indigo-500/5 to-transparent',
-      borderAccent:
-        'border-blue-200 dark:border-blue-800/60',
-      badgeBg:
-        'bg-blue-500/10 dark:bg-blue-500/20',
-      badgeText:
-        'text-blue-700 dark:text-blue-300',
-      iconBg:
-        'bg-gradient-to-tr from-blue-600 to-cyan-400',
+      iconBg: 'bg-gradient-to-br from-blue-600 to-indigo-500',
       iconColor: 'text-white',
-      glowColor: 'shadow-blue-500/20',
+      accent: 'group-hover:text-blue-600 dark:group-hover:text-blue-400',
+      glow: 'bg-blue-400/20',
+      badgeBg: 'bg-blue-500/10 dark:bg-blue-500/15',
+      badgeText: 'text-blue-700 dark:text-blue-300',
     },
     {
       id: 'sks',
       label: 'Total SKS',
       value: loading ? '...' : totalSKS,
       icon: GraduationCap,
-      gradient:
-        'from-purple-500/15 via-violet-500/5 to-transparent',
-      borderAccent:
-        'border-purple-200 dark:border-purple-800/60',
-      badgeBg:
-        'bg-purple-500/10 dark:bg-purple-500/20',
-      badgeText:
-        'text-purple-700 dark:text-purple-300',
-      iconBg:
-        'bg-gradient-to-tr from-purple-600 to-pink-500',
+      iconBg: 'bg-gradient-to-br from-violet-600 to-purple-500',
       iconColor: 'text-white',
-      glowColor: 'shadow-purple-500/20',
+      accent:
+        'group-hover:text-violet-600 dark:group-hover:text-violet-400',
+      glow: 'bg-violet-400/20',
+      badgeBg: 'bg-violet-500/10 dark:bg-violet-500/15',
+      badgeText: 'text-violet-700 dark:text-violet-300',
     },
     {
       id: 'today',
       label: 'Jadwal Hari Ini',
       value: loading ? '...' : jadwalHariIni,
       icon: Clock3,
-      gradient:
-        'from-emerald-500/15 via-teal-500/5 to-transparent',
-      borderAccent:
-        'border-emerald-200 dark:border-emerald-800/60',
-      badgeBg:
-        'bg-emerald-500/10 dark:bg-emerald-500/20',
-      badgeText:
-        'text-emerald-700 dark:text-emerald-300',
-      iconBg:
-        'bg-gradient-to-tr from-emerald-500 to-teal-400',
+      iconBg: 'bg-gradient-to-br from-emerald-500 to-teal-400',
       iconColor: 'text-white',
-      glowColor: 'shadow-emerald-500/20',
+      accent:
+        'group-hover:text-emerald-600 dark:group-hover:text-emerald-400',
+      glow: 'bg-emerald-400/20',
+      badgeBg: 'bg-emerald-500/10 dark:bg-emerald-500/15',
+      badgeText: 'text-emerald-700 dark:text-emerald-300',
     },
-  ];
+  ]
 
   return (
     <section className="w-full">
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-4">
+      {/* Section Header */}
+      <div className="mb-4 flex items-end justify-between px-1">
+        <div>
+          <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
+            Ringkasan
+          </h2>
+
+          <p className="mt-0.5 text-[11px] text-slate-400 sm:text-xs">
+            Gambaran aktivitas perkuliahanmu
+          </p>
+        </div>
+
+        <div className="hidden rounded-full bg-slate-100 px-3 py-1 text-[10px] font-semibold text-slate-500 sm:block dark:bg-slate-800 dark:text-slate-400">
+          {hariIni}
+        </div>
+      </div>
+
+      {/* Stats Grid */}
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
         {statsData.map((stat) => {
-          const Icon = stat.icon;
+          const Icon = stat.icon
 
           return (
             <div
               key={stat.id}
-              className={`
-                group relative overflow-hidden
-                rounded-2xl border
-                ${stat.borderAccent}
-                bg-white p-3 sm:p-4
-                shadow-xs
-                transition-all duration-300
-                hover:-translate-y-0.5
+              className="
+                group
+                relative
+                min-h-[142px]
+                overflow-hidden
+                rounded-2xl
+                border
+                border-slate-200/80
+                bg-white
+                p-3
+                shadow-sm
+                transition-all
+                duration-300
+                hover:-translate-y-1
                 hover:shadow-lg
-                ${stat.glowColor}
+                active:scale-[0.98]
+                dark:border-slate-800
                 dark:bg-slate-900
-              `}
+                sm:min-h-[155px]
+                sm:p-4
+              "
             >
-              {/* Background Gradient */}
+              {/* Background Glow */}
               <div
                 className={`
                   pointer-events-none
-                  absolute inset-0
-                  bg-gradient-to-br
-                  ${stat.gradient}
-                  opacity-80
+                  absolute
+                  -right-8
+                  -top-8
+                  h-24
+                  w-24
+                  rounded-full
+                  blur-2xl
+                  opacity-0
                   transition-opacity
+                  duration-500
                   group-hover:opacity-100
+                  ${stat.glow}
                 `}
               />
 
+              {/* Bottom Gradient */}
               <div
                 className="
-                  relative flex flex-col
-                  items-center justify-between
-                  gap-2 text-center
-                  sm:gap-3
+                  pointer-events-none
+                  absolute
+                  inset-x-0
+                  bottom-0
+                  h-20
+                  bg-gradient-to-t
+                  from-slate-50
+                  to-transparent
+                  opacity-60
+                  dark:from-slate-800/50
                 "
-              >
+              />
+
+              {/* Top Row */}
+              <div className="relative z-10 flex items-start justify-between">
                 {/* Icon */}
                 <div
                   className={`
-                    flex h-11 w-11
-                    sm:h-12 sm:w-12
-                    items-center justify-center
-                    rounded-2xl
-                    ${stat.iconBg}
-                    ${stat.iconColor}
+                    flex
+                    h-10
+                    w-10
+                    items-center
+                    justify-center
+                    rounded-xl
                     shadow-md
-                    transition-transform
+                    transition-all
                     duration-300
                     group-hover:scale-110
+                    group-hover:rotate-1
+                    sm:h-11
+                    sm:w-11
+                    ${stat.iconBg}
+                    ${stat.iconColor}
                   `}
                 >
                   {loading ? (
                     <Loader2
-                      className="
-                        h-5 w-5
-                        animate-spin
-                        sm:h-6 sm:w-6
-                      "
+                      className="h-5 w-5 animate-spin"
+                      strokeWidth={2.2}
                     />
                   ) : (
                     <Icon
-                      className="
-                        h-5 w-5
-                        stroke-[2.2]
-                        sm:h-6 sm:w-6
-                      "
+                      className="h-5 w-5"
+                      strokeWidth={2.2}
                     />
                   )}
                 </div>
 
-                {/* Content */}
-                <div className="w-full">
-                  <p
-                    className="
-                      text-xl
-                      font-extrabold
-                      tracking-tight
-                      text-slate-900
-                      sm:text-2xl
-                      dark:text-white
-                    "
-                  >
-                    {stat.value}
-                  </p>
-
-                  <div
-                    className={`
-                      mt-1 inline-block
-                      rounded-full
-                      px-2 py-0.5
-                      text-[10px]
-                      font-semibold
-                      sm:text-xs
-                      ${stat.badgeBg}
-                      ${stat.badgeText}
-                    `}
-                  >
-                    {stat.label}
-                  </div>
+                {/* Arrow */}
+                <div
+                  className="
+                    flex
+                    h-6
+                    w-6
+                    items-center
+                    justify-center
+                    rounded-full
+                    bg-slate-100
+                    text-slate-400
+                    opacity-0
+                    transition-all
+                    duration-300
+                    group-hover:translate-x-0.5
+                    group-hover:opacity-100
+                    dark:bg-slate-800
+                    dark:text-slate-500
+                  "
+                >
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5"
+                    strokeWidth={2.5}
+                  />
                 </div>
               </div>
+
+              {/* Value & Label */}
+              <div className="relative z-10 mt-4">
+                <p
+                  className={`
+                    text-2xl
+                    font-black
+                    tracking-tight
+                    text-slate-900
+                    transition-colors
+                    duration-300
+                    dark:text-white
+                    sm:text-3xl
+                    ${stat.accent}
+                  `}
+                >
+                  {stat.value}
+                </p>
+
+                <div
+                  className={`
+                    mt-1.5
+                    inline-flex
+                    items-center
+                    rounded-full
+                    px-2
+                    py-0.5
+                    text-[9px]
+                    font-bold
+                    sm:text-[10px]
+                    ${stat.badgeBg}
+                    ${stat.badgeText}
+                  `}
+                >
+                  {stat.label}
+                </div>
+              </div>
+
+              {/* Bottom Indicator */}
+              <div
+                className="
+                  absolute
+                  bottom-0
+                  left-1/2
+                  h-0.5
+                  w-0
+                  -translate-x-1/2
+                  rounded-full
+                  bg-slate-300
+                  transition-all
+                  duration-300
+                  group-hover:w-10
+                  dark:bg-slate-600
+                "
+              />
             </div>
-          );
+          )
         })}
       </div>
     </section>
-  );
-};
+  )
+}
 
-export default Stats;
+export default Stats

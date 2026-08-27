@@ -12,10 +12,10 @@ export default async function ProfilePage() {
       <div className="mb-8 space-y-2">
      
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
             Profil Pengguna
           </h1>
-          <p className="mt-1.5 text-sm leading-relaxed text-slate-500">
+          <p className="mt-1.5 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
             Kelola informasi pribadi, identitas akun, dan preferensi kontak Anda di sini.
           </p>
         </div>

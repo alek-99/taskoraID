@@ -24,7 +24,7 @@ export default function LogoutButton() {
     <button
       onClick={handleLogout}
       disabled={loading}
-      className="inline-flex items-center gap-2 rounded-xl bg-rose-50 px-4 py-2.5 text-sm font-medium text-rose-600 transition-colors hover:bg-rose-100 disabled:opacity-50"
+      className="inline-flex items-center gap-2 rounded-xl bg-rose-50 dark:bg-rose-500/10 px-4 py-2.5 text-sm font-medium text-rose-600 dark:text-rose-400 transition-colors hover:bg-rose-100 disabled:opacity-50"
     >
       <LogOut className="w-4 h-4" strokeWidth={2} />
       {loading ? 'Keluar...' : 'Logout'}
